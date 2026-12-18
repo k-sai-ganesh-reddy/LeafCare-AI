@@ -1,0 +1,1 @@
+const cache='leafcare-v3';self.addEventListener('install',e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['/','/app.js','/manifest.json','/icon-192.png','/icon-512.png']))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&!new URL(e.request.url).pathname.startsWith('/api/'))e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)))});
