@@ -5,7 +5,6 @@ __pycache__/
 *.pyc
 .env
 *.db
-*.sqlite3
 models/head_latest.keras
 models/fine_latest.keras
 train_backup.py

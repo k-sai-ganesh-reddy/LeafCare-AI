@@ -2,9 +2,13 @@
     "cSpell.words": [
         "AUTOTUNE",
         "crossentropy",
+        "fastapi",
         "imagenet",
         "keras",
+        "numpy",
         "pycache",
+        "scikit",
+        "streamlit",
         "venv"
     ]
 }
