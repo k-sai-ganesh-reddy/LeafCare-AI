@@ -1,14 +1,21 @@
 {
     "cSpell.words": [
         "AUTOTUNE",
+        "codz",
         "crossentropy",
         "fastapi",
+        "htmlcov",
         "imagenet",
         "keras",
+        "lmdb",
+        "nosetests",
         "numpy",
         "pycache",
+        "pytest",
         "scikit",
+        "sdist",
         "streamlit",
-        "venv"
+        "venv",
+        "webassets"
     ]
 }
