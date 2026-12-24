@@ -1,12 +1,24 @@
 services:
   - type: web
-    name: leafcare-ai
+    name: leafcare-ai-v9
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn mobile:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_ORIGIN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AI_MODE
+        value: cloud
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: PYTHON_VERSION
+        value: 3.11.9
       - key: TF_NUM_INTRAOP_THREADS
         value: '1'
       - key: TF_NUM_INTEROP_THREADS

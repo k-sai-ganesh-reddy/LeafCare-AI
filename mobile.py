@@ -1,4 +1,4 @@
-import io,json,base64,os
+﻿import io,json,base64,os
 from pathlib import Path
 from functools import lru_cache
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -52,9 +52,13 @@ def load():
     return tf.keras.models.load_model(ROOT/'models/leafcare.keras',compile=False), classes
 @app.get('/api/health')
 def health():
-    return {'version':'6','model_present':all((ROOT/'models'/p).is_file() for p in ['leafcare.keras','classes.json'])}
+    return {'version':'9','model_present':all((ROOT/'models'/p).is_file() for p in ['leafcare.tflite' if os.getenv('LEAFCARE_TFLITE')=='1' else 'leafcare.keras','classes.json'])}
 @app.post('/api/predict')
-def predict(file:UploadFile=File(...)):
+def predict(request:Request,file:UploadFile=File(...)):
+    origin(request)
+    email=identity(request)
+    limit('scan:'+ (email or str(request.client.host)),20)
+    limit('scan-global',60)
     raw=file.file.read(8*1024*1024+1)
     if len(raw)>8*1024*1024: raise HTTPException(413,'Maximum image size is 8 MB')
     try:
@@ -72,5 +76,11 @@ def predict(file:UploadFile=File(...)):
         raise HTTPException(500,'Invalid model output or class mapping')
     i=int(p.argmax()); confidence=float(p[i]); label=classes[i]
     percent,_=estimate(rgb)
-    return {'version':'6', 'label':label, 'candidate':label, 'uncertain':confidence<.75, **describe(label), 'analysis_seconds':round(time.monotonic()-start,2), 'confidence':confidence,'discolored_area':percent,'guidance':'Monitor growing conditions and inspect nearby plants. Consult an agricultural expert before treatment.','warning':'Experimental prediction; unsupported crops and non-leaf images may be misclassified. Color estimate is not validated severity.'}
+    result = {'version':'9', 'label':label, 'candidate':label, 'uncertain':confidence<.75, **describe(label), 'analysis_seconds':round(time.monotonic()-start,2), 'confidence':confidence,'discolored_area':percent,'guidance':'Monitor growing conditions and inspect nearby plants. Consult an agricultural expert before treatment.','warning':'Experimental prediction; unsupported crops and non-leaf images may be misclassified. Color estimate is not validated severity.'}
+    if email: save_scan(email,result)
+    return result
+from accounts import router, init_db, identity, origin, limit, save_scan
+app.router.add_event_handler("startup", init_db)
+app.include_router(router)
 app.mount('/',StaticFiles(directory=ROOT/'static',html=True),name='mobile')
+

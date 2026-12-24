@@ -1,13 +1,22 @@
-# LeafCare AI
-Windows / Python 3.11 or 3.13. Use the project setup script to create an isolated virtual environment and install version-compatible requirements, then place one folder per class in dataset/ (use only one PlantVillage image variant, preferably color), with at least four supported images per class. Run python train.py then python -m streamlit run app.py. Training downloads ImageNet weights. Evaluation is written to models/evaluation.json. Optional Ollama assistant requires a running local Ollama installation and a pulled model. No trained weights included. Random per-class train/validation/test splits are a baseline; use plant-grouped splits and external field images for credible evaluation. Confidence is not calibrated. Grad-CAM is not lesion segmentation. No validated severity measurement or pesticide prescription. SQLite is local and may not persist on free cloud hosting. This is an educational prototype, not production authentication or agricultural diagnosis.
+# LeafCare AI V9
+Upgrade source, preserving V8 CSS 3D UI, camera, speech, translations and model pipeline. Existing trained model files are not included. Extract over a backed-up project or copy models/leafcare.keras and models/classes.json into this folder (and leafcare.tflite if using TFLite). No retraining needed.
 
-## Automated Windows setup
-Install Python 3.13 or 3.11 and Git. Run `powershell -ExecutionPolicy Bypass -File .\setup.ps1` from the project directory. Prefers Python 3.13 when both versions are available; downloads the dataset, installs dependencies, trains and launches the app in `.venv`. To download only the dataset, run `python download_dataset.py`; pass `--source-dir PATH` to copy from an existing PlantVillage repository. Internet and substantial disk space are required. Run `python -m unittest test_severity test_download_dataset` in the virtual environment for checks.
+## Windows local setup
+Install PostgreSQL and create a database named leafcare using pgAdmin. Create a dedicated database user with ownership of that database. In PowerShell (Python 3.11 virtual environment active):
+```
+python -m pip install -r requirements.txt
+$env:DATABASE_URL='postgresql://leafcare_user:YOUR_URL_ENCODED_PASSWORD@localhost:5432/leafcare'
+$env:PUBLIC_ORIGIN='http://127.0.0.1:8009'
+$env:AI_MODE='hybrid'
+$env:OLLAMA_MODEL='qwen2.5:1.5b'
+$env:GEMINI_API_KEY='YOUR_KEY'
+ollama pull qwen2.5:1.5b
+python -m uvicorn mobile:app --host 127.0.0.1 --port 8009
+```
+Omit GEMINI_API_KEY for local-only operation or set AI_MODE=local. Cloud fallback transmits question and scan text, not the image. Browser voice may use external speech services. Use the exact origin configured. Tables are created at startup. V8 SQLite accounts are not migrated; register again. Signed-in history is stored in PostgreSQL; guest history remains on device. Existing device history is not imported.
 
-## Deployment
-Train locally first. For Streamlit Community Cloud, publish the source and trained models/leafcare.keras and models/classes.json to your GitHub repository (remove the model ignore rule or force-add the model if within GitHub limits). Select app.py as the entry point and Python 3.11. SQLite storage is not durable on ephemeral cloud hosts; Ollama localhost integration is local-only. Do not publish leafcare.db. The color estimate is not validated clinical/agronomic severity.
+## Render
+Create a persistent PostgreSQL database (check plan retention and cost), use its connection URL as DATABASE_URL in existing service environment. Set PUBLIC_ORIGIN to the exact HTTPS service URL, AI_MODE=cloud, GEMINI_API_KEY and GEMINI_MODEL to a model available to your key. Set Python 3.11.9, build pip install -r requirements.txt, start uvicorn mobile:app --host 0.0.0.0 --port $PORT. Health /api/health. Keep existing trained model files in deployment. Never commit secrets or database dumps. Render free compute may run out of memory with TensorFlow. Verify model files and actual predictions, not just health. Use TFLite only after comparison tests. render.yaml is an optional new-service blueprint, not needed for existing service.
 
-## V3 mobile PWA
-Run `powershell -ExecutionPolicy Bypass -File .\mobile_setup.ps1` on Windows. This downloads the dataset and trains the model before starting the mobile server. Open http://localhost:8000 or on the same Wi-Fi use http://YOUR-PC-IP:8000 (allow private-network firewall access if needed). For installability deploy over HTTPS. Android Chrome: menu > Install app/Add to Home screen; iOS Safari: Share > Add to Home Screen. Prediction requires network access. History is local to the browser. The original Streamlit interface remains available separately.
-
-Render: push source plus trained models/leafcare.keras and models/classes.json (check .gitignore and GitHub size limits); create a Python web service with the commands in render.yaml. Check /api/health for model_present=true. Do not treat this as a verified live deployment. No model or dataset is bundled. Mobile interface is English only, no account synchronization or Grad-CAM in mobile version. Real-world field validation and device testing remain necessary.
+## Verification
+Register two accounts; verify logout and separate histories, reload on another browser, test clearing history, incorrect password, cross-origin POST rejection, Ollama response, Gemini cloud response, camera, language, speech and CSV. Python compilation and JS syntax checked; live PostgreSQL, model, browser and provider integration not tested in build environment. Prototype security includes scrypt, hashed session tokens, strict cookies, origin checks and basic database-backed rate limits; no email verification, recovery, MFA or distributed abuse protection. Review before public production use. V8 translations are partial. Server metrics are process-local. Health checks model file presence, not inference readiness.

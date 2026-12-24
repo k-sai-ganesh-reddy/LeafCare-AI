@@ -1,0 +1,37 @@
+{
+  "url": "http://localhost:8007",
+  "success_rate": 0.0,
+  "warm_mean_seconds": null,
+  "runs": [
+    {
+      "run": 1,
+      "success": false,
+      "error": "[Errno 2] No such file or directory: 'test.jpg'",
+      "seconds": 0.0
+    },
+    {
+      "run": 2,
+      "success": false,
+      "error": "[Errno 2] No such file or directory: 'test.jpg'",
+      "seconds": 0.0
+    },
+    {
+      "run": 3,
+      "success": false,
+      "error": "[Errno 2] No such file or directory: 'test.jpg'",
+      "seconds": 0.001
+    },
+    {
+      "run": 4,
+      "success": false,
+      "error": "[Errno 2] No such file or directory: 'test.jpg'",
+      "seconds": 0.001
+    },
+    {
+      "run": 5,
+      "success": false,
+      "error": "[Errno 2] No such file or directory: 'test.jpg'",
+      "seconds": 0.0
+    }
+  ]
+}

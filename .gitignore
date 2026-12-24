@@ -1,10 +1,9 @@
 .venv/
-venv/
-dataset/
 __pycache__/
-*.pyc
 .env
+.env.*
+*.sqlite3
 *.db
-models/head_latest.keras
-models/fine_latest.keras
-train_backup.py
+*.log
+dataset/
+test_images/
